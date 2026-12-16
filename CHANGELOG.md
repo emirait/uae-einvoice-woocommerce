@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0
+
+First release, for WooCommerce 8.2 and later:
+- send orders of business customers as UAE e-invoices: one at a time, from the orders list, or automatically when an
+  order is completed or paid;
+- refunds as credit notes, with their UAE reason;
+- check an order for free before sending;
+- status, messages, the PDF and the compliance record on the order, and the status in the orders list;
+- buyer TRN at the classic and block checkout, in My Account and on the order screen;
+- the emirates as the UAE's states;
+- UAE VAT category (zero rated, exempt with its code, out of scope) by tax class and by product;
+- received e-invoices listed in WooCommerce.

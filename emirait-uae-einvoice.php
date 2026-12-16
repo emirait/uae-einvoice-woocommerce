@@ -1,0 +1,87 @@
+<?php
+/**
+ * Plugin Name:          UAE E-Invoicing for WooCommerce by EmiraIT
+ * Plugin URI:           https://github.com/emirait/uae-einvoice-woocommerce
+ * Description:          Sends orders and refunds of business customers as UAE e-invoices and credit notes (Peppol PINT AE) through the EmiraIT e-invoicing API, and shows their status and PDF on the order.
+ * Version:              1.0.0
+ * Requires at least:    6.4
+ * Requires PHP:         7.4
+ * Requires Plugins:     woocommerce
+ * Author:               EmiraIT
+ * Author URI:           https://www.emirait.com/
+ * License:              GPL-2.0-or-later
+ * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:          emirait-uae-einvoice
+ * WC requires at least: 8.2
+ * WC tested up to:      11.3
+ *
+ * @package EmiraIT_UAE_Einvoice
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'EMIRAIT_EINVOICE_VERSION', '1.0.0' );
+define( 'EMIRAIT_EINVOICE_FILE', __FILE__ );
+define( 'EMIRAIT_EINVOICE_DIR', plugin_dir_path( __FILE__ ) );
+define( 'EMIRAIT_EINVOICE_URL', plugin_dir_url( __FILE__ ) );
+
+require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-util.php';
+require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-api.php';
+
+// Orders are read and written through the WooCommerce order API only, so both order storages work.
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', EMIRAIT_EINVOICE_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', EMIRAIT_EINVOICE_FILE, true );
+		}
+	}
+);
+
+add_action(
+	'plugins_loaded',
+	static function () {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			add_action(
+				'admin_notices',
+				static function () {
+					echo '<div class="notice notice-error"><p>' . esc_html__( 'UAE E-Invoicing by EmiraIT needs WooCommerce. Install and activate WooCommerce first.', 'emirait-uae-einvoice' ) . '</p></div>';
+				}
+			);
+			return;
+		}
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-settings.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-payload.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-documents.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-checkout.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-product.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-admin.php';
+		require_once EMIRAIT_EINVOICE_DIR . 'includes/class-emirait-einvoice-received.php';
+
+		EmiraIT_Einvoice_Settings::init();
+		EmiraIT_Einvoice_Documents::init();
+		EmiraIT_Einvoice_Checkout::init();
+		EmiraIT_Einvoice_Product::init();
+		EmiraIT_Einvoice_Admin::init();
+		EmiraIT_Einvoice_Received::init();
+	}
+);
+
+add_filter(
+	'plugin_action_links_' . plugin_basename( __FILE__ ),
+	static function ( $links ) {
+		$settings = '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=emirait_einvoice' ) ) . '">' . esc_html__( 'Settings', 'emirait-uae-einvoice' ) . '</a>';
+		array_unshift( $links, $settings );
+		return $links;
+	}
+);
+
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( 'emirait_einvoice_process' );
+		}
+	}
+);

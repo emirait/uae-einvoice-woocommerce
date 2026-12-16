@@ -1,0 +1,100 @@
+=== UAE E-Invoicing for WooCommerce by EmiraIT ===
+Contributors: emirait
+Tags: e-invoicing, uae, vat, peppol, invoice
+Requires at least: 6.4
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Send orders of business customers as UAE e-invoices (Peppol PINT AE), with credit notes for refunds, their status and PDF on the order.
+
+== Description ==
+
+The UAE is moving to mandatory e-invoicing for business sales: tax invoices and credit notes are exchanged in the Peppol PINT AE format through an accredited service provider. This free plugin sends the orders of your business customers from WooCommerce, through the EmiraIT e-invoicing API.
+
+* **Send** an order as a UAE e-invoice from the order screen, many at once from the orders list, or automatically when an order is completed (or paid).
+* **Check** an order for free before sending it. Missing or wrong details are listed by name.
+* **Status** on every order: submitted, accepted, or rejected with the reasons. Open the e-invoice PDF or its compliance record from the order. Statuses are updated every 15 minutes.
+* **Credit notes** for refunds, with their UAE reason (returned goods, price change, cancellation, tax error, volume discount).
+* **Buyer TRN at checkout**, in the classic and the block checkout, in My Account and on the order screen.
+* **Emirates** as the UAE's states in addresses.
+* **VAT categories:** standard rated at 5%; zero rated, exempt (with the article of the VAT law) or out of scope at 0%, by tax class or by product.
+* **Received e-invoices:** see the e-invoices your suppliers send to your TRN, with their PDF.
+
+Only orders with a buyer TRN (or a Peppol address) are e-invoiced. Orders of consumers are left as they are.
+
+The UAE rules (the Peppol address, emirate codes, tax totals, rounding) are applied by the EmiraIT API, so they stay current without updating the plugin. Works with WooCommerce's order tables (HPOS) and with the older post storage.
+
+= You need an EmiraIT API key =
+
+Sending needs an EmiraIT account: a sandbox key (eim_test_…) to test, then a plan to go live (eim_live_…). [Get an API key](https://www.emirait.com/e-invoicing/integration-request?utm_source=wordpress&utm_medium=readme&utm_campaign=api-key).
+
+EmiraIT can also install and configure the plugin for you, including adapting it to your shop: [talk to us](https://www.emirait.com/e-invoicing/integration-request?utm_source=wordpress&utm_medium=readme&utm_campaign=support).
+
+= Not supported yet =
+
+Reverse charge invoices, taxes other than 0% and 5% VAT, and e-invoices to consumers.
+
+== External services ==
+
+This plugin connects to the EmiraIT e-invoicing API (https://einvoice-api.emirait-app.com), which passes the documents to the UAE e-invoicing network through an accredited service provider. Nothing is sent until you add an API key.
+
+* When you click Test connection, Register TRN, Check or Send, and when an order or refund is sent automatically, the plugin sends: your business name, TRN and address; the customer's name, TRN or Peppol address and billing address; and the order's number, date, currency, lines (product name, SKU, quantity, amounts, VAT), totals and payment method.
+* Every 15 minutes, for documents on their way, it asks for their status. The Received e-invoices page asks for the documents sent to your TRN when you open it.
+
+The service is provided by EmiraIT: [terms of service](https://www.emirait.com/terms-of-service), [privacy policy](https://www.emirait.com/privacy-policy), [API documentation](https://www.emirait.com/e-invoicing/api-integration/docs).
+
+== Installation ==
+
+1. Install and activate the plugin (WooCommerce must be active).
+2. Go to WooCommerce > Settings > UAE E-Invoicing. Paste your API key, enter your business's TRN, legal name and address (street, city, emirate), and save.
+3. Click Test connection, then Register TRN.
+4. Make sure taxes are on (WooCommerce > Settings > General) with a 5% VAT rate. If you sell zero-rated, exempt or out-of-scope items, set their category under UAE E-Invoicing > VAT categories and currencies, or on the product.
+5. Open an order of a business customer (with a TRN in its billing address) and click Send in the UAE e-invoice box. Or turn on Send automatically.
+
+To keep the key out of the database, add `define( 'EMIRAIT_EINVOICE_API_KEY', 'eim_live_...' );` to wp-config.php.
+
+== Frequently Asked Questions ==
+
+= Is the plugin free? =
+
+Yes. Sending e-invoices needs an EmiraIT account with a plan; the sandbox is free to test with.
+
+= Are orders of consumers sent? =
+
+No. The UAE e-invoicing system is for business customers: only orders with a buyer TRN, or a Peppol address for a business buyer abroad, are sent.
+
+= Can I cancel an e-invoice? =
+
+No. An e-invoice that was sent stays sent. Refund the order instead: the refund becomes a credit note.
+
+= Which number does the e-invoice get? =
+
+The order number. A credit note gets the order number followed by -CN and the refund number. Developers can change this with the `emirait_einvoice_number` filter.
+
+= What happens when the EmiraIT API cannot be reached? =
+
+The order stays "To send" and is sent on the next run, every 15 minutes. A document is never sent twice: each one carries an idempotency key.
+
+= Does it work without WP-Cron? =
+
+The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status > Scheduled Actions, group emirait-einvoice), which needs WP-Cron or a real cron job calling wp-cron.php.
+
+== Screenshots ==
+
+1. The UAE e-invoice box on an order: status, PDF and compliance record.
+2. Settings: API key, Test connection and Register TRN.
+3. The orders list with the e-invoice status.
+4. A refund's credit note with its UAE reason.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release: send orders and refunds as UAE e-invoices and credit notes, check before sending, status and PDF on the order, buyer TRN at checkout, emirates, VAT categories by tax class and product, received e-invoices.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First release.
