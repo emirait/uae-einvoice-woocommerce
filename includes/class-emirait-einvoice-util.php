@@ -16,6 +16,8 @@ class EmiraIT_Einvoice_Util {
 
 	const SUPPORT_URL = 'https://www.emirait.com/e-invoicing/integration-request?utm_source=woocommerce-module&utm_medium=erp-module&utm_campaign=support';
 
+	const GUIDE_URL = 'https://www.emirait.com/e-invoicing/erp/woocommerce/install?utm_source=woocommerce-module&utm_medium=erp-module&utm_campaign=guide';
+
 	/** The VAT rates a UAE e-invoice line can carry. */
 	const VAT_RATES = array( 0.0, 5.0 );
 

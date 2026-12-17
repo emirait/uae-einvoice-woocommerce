@@ -2,7 +2,7 @@
 
 ## 1.0.2
 
-- The plugin is now called EmiraIT UAE eInvoice (WordPress.org does not allow "WooCommerce" in a plugin's name). Nothing else changed.
+- The plugin is now called EmiraIT UAE eInvoice (WordPress.org does not allow "WooCommerce" in a plugin's name). The Plugins screen links to the installation guide and to support.
 
 ## 1.0.1
 

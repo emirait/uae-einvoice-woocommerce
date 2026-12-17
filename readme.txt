@@ -1,6 +1,6 @@
 === EmiraIT UAE eInvoice ===
 Contributors: emirait
-Tags: e-invoicing, uae, vat, peppol, invoice
+Tags: woocommerce, e-invoicing, uae, vat, peppol
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -12,7 +12,9 @@ Send the WooCommerce orders of business customers as UAE e-invoices (Peppol PINT
 
 == Description ==
 
-The UAE is moving to mandatory e-invoicing for business sales: tax invoices and credit notes are exchanged in the Peppol PINT AE format through an accredited service provider. This free plugin sends the orders of your business customers from WooCommerce, through the EmiraIT e-invoicing API.
+UAE e-invoicing for WooCommerce. The UAE is moving to mandatory e-invoicing for business sales: tax invoices and credit notes are exchanged in the Peppol PINT AE format through an accredited service provider (ASP). Businesses with revenue of AED 50 million or more go live on 1 January 2027; all others must appoint an ASP by 31 March 2027 and go live by 1 July 2027.
+
+This free plugin sends the orders of your business customers from WooCommerce as UAE e-invoices, through the EmiraIT e-invoicing API. [See how it works](https://www.emirait.com/e-invoicing/erp/woocommerce?utm_source=wordpress&utm_medium=readme&utm_campaign=product-page) or follow the [installation guide with screenshots](https://www.emirait.com/e-invoicing/erp/woocommerce/install?utm_source=wordpress&utm_medium=readme&utm_campaign=guide).
 
 * **Send** an order as a UAE e-invoice from the order screen, many at once from the orders list, or automatically when an order is completed (or paid).
 * **Check** an order for free before sending it. Missing or wrong details are listed by name.
@@ -54,13 +56,19 @@ The service is provided by EmiraIT: [terms of service](https://www.emirait.com/t
 4. Make sure taxes are on (WooCommerce > Settings > General) with a 5% VAT rate. If you sell zero-rated, exempt or out-of-scope items, set their category under UAE E-Invoicing > VAT categories and currencies, or on the product.
 5. Open an order of a business customer (with a TRN in its billing address) and click Send in the UAE e-invoice box. Or turn on Send automatically.
 
+Every step, with screenshots: [Install the UAE e-invoicing plugin for WooCommerce](https://www.emirait.com/e-invoicing/erp/woocommerce/install?utm_source=wordpress&utm_medium=readme&utm_campaign=guide).
+
 To keep the key out of the database, add `define( 'EMIRAIT_EINVOICE_API_KEY', 'eim_live_...' );` to wp-config.php.
 
 == Frequently Asked Questions ==
 
+= When does UAE e-invoicing start? =
+
+Businesses with revenue of AED 50 million or more go live on 1 January 2027. All others must appoint an accredited service provider by 31 March 2027 and go live by 1 July 2027. Test with a sandbox key now: nothing real is sent.
+
 = Is the plugin free? =
 
-Yes. Sending e-invoices needs an EmiraIT account with a plan; the sandbox is free to test with.
+Yes. Sending e-invoices needs an EmiraIT account with a plan; the sandbox is free to test with. [Ask for a key or a price](https://www.emirait.com/e-invoicing/integration-request?utm_source=wordpress&utm_medium=readme&utm_campaign=faq).
 
 = Are orders of consumers sent? =
 
@@ -98,7 +106,8 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 == Changelog ==
 
 = 1.0.2 =
-* The plugin is now called EmiraIT UAE eInvoice. Nothing else changed.
+* The plugin is now called EmiraIT UAE eInvoice.
+* Installation guide and Support links on the Plugins screen.
 
 = 1.0.1 =
 * Received e-invoices: the list shows each document's number, type, supplier, date and total.
@@ -109,7 +118,7 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 == Upgrade Notice ==
 
 = 1.0.2 =
-New plugin name only.
+New plugin name, and links to the installation guide and support.
 
 = 1.0.1 =
 The received e-invoices list shows numbers, suppliers and totals.

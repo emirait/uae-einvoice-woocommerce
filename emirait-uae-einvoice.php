@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:          EmiraIT UAE eInvoice
- * Plugin URI:           https://github.com/emirait/uae-einvoice-woocommerce
+ * Plugin URI:           https://www.emirait.com/e-invoicing/erp/woocommerce
  * Description:          Sends orders and refunds of business customers as UAE e-invoices and credit notes (Peppol PINT AE) through the EmiraIT e-invoicing API, and shows their status and PDF on the order.
  * Version:              1.0.2
  * Requires at least:    6.4
@@ -75,6 +75,19 @@ add_filter(
 		array_unshift( $links, $settings );
 		return $links;
 	}
+);
+
+add_filter(
+	'plugin_row_meta',
+	static function ( $links, $file ) {
+		if ( plugin_basename( __FILE__ ) === $file ) {
+			$links[] = '<a href="' . esc_url( EmiraIT_Einvoice_Util::GUIDE_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Installation guide', 'emirait-uae-einvoice' ) . '</a>';
+			$links[] = '<a href="' . esc_url( EmiraIT_Einvoice_Util::SUPPORT_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support', 'emirait-uae-einvoice' ) . '</a>';
+		}
+		return $links;
+	},
+	10,
+	2
 );
 
 register_deactivation_hook(
