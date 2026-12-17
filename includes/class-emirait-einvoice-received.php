@@ -1,7 +1,7 @@
 <?php
 /**
  * WooCommerce > Received e-invoices: the e-invoices suppliers sent to the shop's TRN, read from the API when the
- * page is opened. Nothing is stored: WooCommerce has no supplier bills to create.
+ * page is opened. No bills are created (WooCommerce has none); only a short summary of each is kept, for the list.
  *
  * @package EmiraIT_UAE_Einvoice
  */
@@ -16,6 +16,12 @@ class EmiraIT_Einvoice_Received {
 	const PAGE = 'emirait-einvoice-received';
 
 	const PER_PAGE = 20;
+
+	/** Transient prefix of the received e-invoices' summaries. */
+	const CACHE = 'emirait_einvoice_rcv_';
+
+	/** At most this long reading summaries for one page; the rest show on the next visit. */
+	const LOOKUP_SECONDS = 15;
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
@@ -60,25 +66,32 @@ class EmiraIT_Einvoice_Received {
 		$items = isset( $res->data['items'] ) && is_array( $res->data['items'] ) ? $res->data['items'] : array();
 		echo '<p>' . esc_html__( 'E-invoices and credit notes sent to your TRN by suppliers, newest first. Enter them in your accounts as usual.', 'emirait-uae-einvoice' ) . '</p>';
 		echo '<table class="widefat striped"><thead><tr>';
-		foreach ( array( __( 'Number', 'emirait-uae-einvoice' ), __( 'Type', 'emirait-uae-einvoice' ), __( 'Received', 'emirait-uae-einvoice' ), __( 'Your TRN', 'emirait-uae-einvoice' ), '' ) as $heading ) {
+		foreach ( array( __( 'Number', 'emirait-uae-einvoice' ), __( 'Type', 'emirait-uae-einvoice' ), __( 'Supplier', 'emirait-uae-einvoice' ), __( 'Date', 'emirait-uae-einvoice' ), __( 'Total', 'emirait-uae-einvoice' ), __( 'Your TRN', 'emirait-uae-einvoice' ), '' ) as $heading ) {
 			echo '<th>' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
 		if ( ! $items ) {
-			echo '<tr><td colspan="5">' . esc_html__( 'Nothing received yet.', 'emirait-uae-einvoice' ) . '</td></tr>';
+			echo '<tr><td colspan="7">' . esc_html__( 'Nothing received yet.', 'emirait-uae-einvoice' ) . '</td></tr>';
 		}
+		$until = microtime( true ) + self::LOOKUP_SECONDS;
 		foreach ( $items as $item ) {
-			$uuid = isset( $item['uuid'] ) ? (string) $item['uuid'] : '';
-			$url  = add_query_arg(
+			$uuid    = isset( $item['uuid'] ) ? (string) $item['uuid'] : '';
+			$summary = $uuid ? self::summary( $uuid, microtime( true ) < $until ) : array();
+			$url     = add_query_arg(
 				array(
 					'page' => self::PAGE,
 					'uuid' => $uuid,
 				),
 				admin_url( 'admin.php' )
 			);
-			echo '<tr><td>' . esc_html( isset( $item['invoice_number'] ) ? (string) $item['invoice_number'] : '' ) . '</td>';
-			echo '<td>' . esc_html( self::type_label( isset( $item['type_code'] ) ? (string) $item['type_code'] : '' ) ) . '</td>';
-			echo '<td>' . esc_html( self::date( isset( $item['submitted_at'] ) ? (string) $item['submitted_at'] : '' ) ) . '</td>';
+			$number = ! empty( $item['invoice_number'] ) ? (string) $item['invoice_number'] : ( isset( $summary['number'] ) ? $summary['number'] : '' );
+			$type   = ! empty( $item['type_code'] ) ? (string) $item['type_code'] : ( isset( $summary['type'] ) ? $summary['type'] : '' );
+			$total  = isset( $summary['total'] ) ? self::amount( $summary['total'] ) : '';
+			echo '<tr><td><strong>' . esc_html( $number ) . '</strong></td>';
+			echo '<td>' . esc_html( self::type_label( $type ) ) . '</td>';
+			echo '<td>' . esc_html( isset( $summary['supplier'] ) ? $summary['supplier'] : '' ) . '</td>';
+			echo '<td>' . esc_html( isset( $summary['date'] ) && '' !== $summary['date'] ? $summary['date'] : self::date( isset( $item['submitted_at'] ) ? (string) $item['submitted_at'] : '' ) ) . '</td>';
+			echo '<td>' . esc_html( '' !== $total ? $summary['currency'] . ' ' . $total : '' ) . '</td>';
 			echo '<td>' . esc_html( isset( $item['trn'] ) ? (string) $item['trn'] : '' ) . '</td>';
 			echo '<td>' . ( $uuid ? '<a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'View', 'emirait-uae-einvoice' ) . '</a>' : '' ) . '</td></tr>';
 		}
@@ -160,6 +173,41 @@ class EmiraIT_Einvoice_Received {
 		if ( 0 === strpos( $pdf, 'https://' ) ) {
 			echo '<p><a class="button button-primary" target="_blank" rel="noopener" href="' . esc_url( $pdf ) . '">' . esc_html__( 'PDF', 'emirait-uae-einvoice' ) . '</a></p>';
 		}
+	}
+
+	/**
+	 * Number, type, supplier, date and total of a received e-invoice. The list from the API carries only its uuid, so
+	 * the document is read once and kept: a received e-invoice never changes.
+	 *
+	 * @param string $uuid  Its uuid.
+	 * @param bool   $fetch Read it from the API when it is not kept yet.
+	 * @return array Empty when it is not known.
+	 */
+	public static function summary( $uuid, $fetch = true ) {
+		$key  = self::CACHE . md5( $uuid );
+		$kept = get_transient( $key );
+		if ( is_array( $kept ) ) {
+			return $kept;
+		}
+		if ( ! $fetch ) {
+			return array();
+		}
+		$res = EmiraIT_Einvoice_Settings::client()->received( $uuid );
+		$doc = $res->ok && isset( $res->data['requestPayload'] ) && is_array( $res->data['requestPayload'] ) ? $res->data['requestPayload'] : null;
+		if ( ! $doc ) {
+			return array();
+		}
+		$supplier = self::get( $doc, 'AccountingSupplierParty.PartyName' );
+		$summary  = array(
+			'number'   => (string) self::get( $doc, 'Invoice.InvoiceNumber' ),
+			'type'     => (string) self::get( $doc, 'Invoice.InvoiceTypeCode' ),
+			'supplier' => (string) ( $supplier ? $supplier : self::get( $doc, 'AccountingSupplierParty.PartyLegalEntity.RegistrationName' ) ),
+			'date'     => (string) self::get( $doc, 'Invoice.IssueDate' ),
+			'currency' => (string) self::get( $doc, 'Invoice.DocumentCurrencyCode', 'AED' ),
+			'total'    => (string) self::get( $doc, 'LegalMonetaryTotal.PayableAmount' ),
+		);
+		set_transient( $key, $summary, 90 * DAY_IN_SECONDS );
+		return $summary;
 	}
 
 	/**

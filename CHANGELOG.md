@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Received e-invoices: the list shows each document's number, type, supplier, date and total. The API's list gives
+  only the uuid of a received document, so each one is read once and its summary kept.
+
 ## 1.0.0
 
 First release, for WooCommerce 8.2 and later:

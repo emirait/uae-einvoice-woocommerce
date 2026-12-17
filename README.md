@@ -1,6 +1,6 @@
 # UAE E-Invoicing for WooCommerce (PINT AE)
 
-A free WooCommerce plugin by [EmiraIT](https://www.emirait.com/e-invoicing/erp?utm_source=github&utm_medium=readme&utm_campaign=woocommerce-module).
+A free WooCommerce plugin by [EmiraIT](https://www.emirait.com/e-invoicing/erp/woocommerce?utm_source=github&utm_medium=readme&utm_campaign=woocommerce-module).
 It sends the orders of business customers as **UAE e-invoices** in the Peppol **PINT AE** format, exchanged through an
 accredited service provider, and their refunds as credit notes. Each e-invoice's status and PDF show on the order.
 
@@ -37,7 +37,9 @@ stay current without updating the plugin.
 ## Install
 
 Download [`emirait-uae-einvoice.zip`](https://github.com/emirait/uae-einvoice-woocommerce/releases/latest/download/emirait-uae-einvoice.zip)
-and upload it in *Plugins > Add New > Upload Plugin*. Then:
+and upload it in *Plugins > Add New > Upload Plugin*. The
+[installation guide](https://www.emirait.com/e-invoicing/erp/woocommerce/install?utm_source=github&utm_medium=readme&utm_campaign=woocommerce-module)
+shows every step with screenshots. Then:
 
 1. Open **WooCommerce > Settings > UAE E-Invoicing**. Paste your API key, enter your business's **TRN**, legal name and
    address (street, city, emirate; empty fields use the store address), and save.

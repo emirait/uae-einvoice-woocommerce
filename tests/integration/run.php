@@ -532,6 +532,50 @@ EIM_Test::check( $reg['ok'], 'register TRN', $reg );
 EIM_Test::same( array( 'trn' => '104325221000003', 'tin' => '1043252210', 'company_name' => 'Demo Trading LLC', 'company_street' => 'Sheikh Zayed Road, Building 5', 'company_city' => 'Dubai', 'company_state' => 'DXB', 'company_zip' => '' ), $req[3], 'with the seller fields' );
 
 // ----------------------------------------------------------------------
+EIM_Test::section( 'Received e-invoices' );
+// ----------------------------------------------------------------------
+
+// The list gives only uuids (as the sandbox does); each document is read once for its number, supplier and total.
+$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+wp_set_current_user( (int) $admins[0] );
+$received_uuids = array( 'rcv-' . $run . '-a', 'rcv-' . $run . '-b' );
+$received_list  = static function () use ( $received_uuids ) {
+	$items = array();
+	foreach ( $received_uuids as $uuid ) {
+		$items[] = array( 'uuid' => $uuid, 'direction' => 'in', 'trn' => '104325221000003', 'invoice_number' => null, 'type_code' => null, 'status' => 'received', 'submitted_at' => '2026-12-17T07:24:38+00:00' );
+	}
+	EIM_Test::answer( 200, 'OK', array( 'items' => $items, 'page' => 1, 'per_page' => 20, 'total' => 2 ) );
+};
+$received_doc = static function ( $number, $type, $supplier, $total ) {
+	EIM_Test::answer( 200, 'OK', array( 'requestPayload' => array(
+		'Invoice'                 => array( 'InvoiceNumber' => $number, 'InvoiceTypeCode' => $type, 'IssueDate' => '2026-12-16', 'DocumentCurrencyCode' => 'AED' ),
+		'AccountingSupplierParty' => array( 'PartyName' => $supplier, 'PartyTaxCompanyID' => '100111222300003' ),
+		'LegalMonetaryTotal'      => array( 'PayableAmount' => $total ),
+	) ) );
+};
+$received_list();
+$received_doc( 'SUP-' . $run . '-1', '380', 'Sample Supplier LLC', '1050.00' );
+$received_doc( 'SUP-' . $run . '-CN', '381', 'Sample Supplier LLC', '105.00' );
+$before = count( EIM_Test::$requests );
+ob_start();
+EmiraIT_Einvoice_Received::render();
+$html = ob_get_clean();
+EIM_Test::same( 3, count( EIM_Test::$requests ) - $before, 'the list and each received document are read' );
+EIM_Test::check( false !== strpos( $html, 'SUP-' . $run . '-1' ) && false !== strpos( $html, 'SUP-' . $run . '-CN' ), 'the list shows the numbers', $html );
+EIM_Test::check( false !== strpos( $html, 'Sample Supplier LLC' ) && false !== strpos( $html, 'AED 1,050.00' ), 'with the supplier and the total' );
+EIM_Test::check( false !== strpos( $html, 'Credit note' ), 'and the type' );
+$received_list();
+$before = count( EIM_Test::$requests );
+ob_start();
+EmiraIT_Einvoice_Received::render();
+$again = ob_get_clean();
+EIM_Test::same( 1, count( EIM_Test::$requests ) - $before, 'next time, only the list is read' );
+EIM_Test::check( false !== strpos( $again, 'SUP-' . $run . '-1' ), 'and the numbers are still shown' );
+foreach ( $received_uuids as $uuid ) {
+	delete_transient( EmiraIT_Einvoice_Received::CACHE . md5( $uuid ) );
+}
+
+// ----------------------------------------------------------------------
 
 EIM_Test::check( array() === EIM_Test::$answers, 'every mocked answer was used', count( EIM_Test::$answers ) );
 update_option( 'emirait_einvoice_api_key', '' );

@@ -4,7 +4,7 @@ Tags: e-invoicing, uae, vat, peppol, invoice
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,10 +91,16 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 
 == Changelog ==
 
+= 1.0.1 =
+* Received e-invoices: the list shows each document's number, type, supplier, date and total.
+
 = 1.0.0 =
 * First release: send orders and refunds as UAE e-invoices and credit notes, check before sending, status and PDF on the order, buyer TRN at checkout, emirates, VAT categories by tax class and product, received e-invoices.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+The received e-invoices list shows numbers, suppliers and totals.
 
 = 1.0.0 =
 First release.
