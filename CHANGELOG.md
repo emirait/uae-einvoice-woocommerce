@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- The plugin is now called EmiraIT UAE eInvoice (WordPress.org does not allow "WooCommerce" in a plugin's name). Nothing else changed.
+
 ## 1.0.1
 
 - Received e-invoices: the list shows each document's number, type, supplier, date and total. The API's list gives

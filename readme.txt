@@ -1,14 +1,14 @@
-=== UAE E-Invoicing for WooCommerce by EmiraIT ===
+=== EmiraIT UAE eInvoice ===
 Contributors: emirait
 Tags: e-invoicing, uae, vat, peppol, invoice
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send orders of business customers as UAE e-invoices (Peppol PINT AE), with credit notes for refunds, their status and PDF on the order.
+Send the WooCommerce orders of business customers as UAE e-invoices (Peppol PINT AE), with credit notes for refunds, status and PDF on the order.
 
 == Description ==
 
@@ -97,6 +97,9 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 
 == Changelog ==
 
+= 1.0.2 =
+* The plugin is now called EmiraIT UAE eInvoice. Nothing else changed.
+
 = 1.0.1 =
 * Received e-invoices: the list shows each document's number, type, supplier, date and total.
 
@@ -104,6 +107,9 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 * First release: send orders and refunds as UAE e-invoices and credit notes, check before sending, status and PDF on the order, buyer TRN at checkout, emirates, VAT categories by tax class and product, received e-invoices.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+New plugin name only.
 
 = 1.0.1 =
 The received e-invoices list shows numbers, suppliers and totals.

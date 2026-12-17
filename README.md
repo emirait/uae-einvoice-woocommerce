@@ -1,4 +1,4 @@
-# UAE E-Invoicing for WooCommerce (PINT AE)
+# EmiraIT UAE eInvoice: UAE e-invoicing (PINT AE) for WooCommerce
 
 A free WooCommerce plugin by [EmiraIT](https://www.emirait.com/e-invoicing/erp/woocommerce?utm_source=github&utm_medium=readme&utm_campaign=woocommerce-module).
 It sends the orders of business customers as **UAE e-invoices** in the Peppol **PINT AE** format, exchanged through an
