@@ -84,10 +84,16 @@ The background work runs in WooCommerce's Action Scheduler (WooCommerce > Status
 
 == Screenshots ==
 
-1. The UAE e-invoice box on an order: status, PDF and compliance record.
-2. Settings: API key, Test connection and Register TRN.
-3. The orders list with the e-invoice status.
-4. A refund's credit note with its UAE reason.
+1. The UAE e-invoice box on an accepted order: its PDF, compliance record and credit note.
+2. An order checked before sending: the e-invoice is valid and ready to send.
+3. The orders list with each order's e-invoice status. Orders of consumers are not e-invoiced.
+4. A refund's credit note with its UAE reason, ready to send.
+5. The buyer's TRN at checkout.
+6. Settings: API key and Test connection.
+7. Settings: Register TRN connects your business TRN to your EmiraIT account.
+8. Settings: your business's TRN, legal name and address.
+9. VAT categories: zero rated, exempt or out of scope for each tax class.
+10. Received e-invoices: the documents your suppliers send to your TRN.
 
 == Changelog ==
 
