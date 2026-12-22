@@ -52,6 +52,9 @@ wp option update woocommerce_default_country AE >/dev/null
 wp plugin activate emirait-uae-einvoice >/dev/null
 if [ "$STORAGE" = posts ]; then
 	wp option update woocommerce_custom_orders_table_enabled no >/dev/null
+else
+	# Not every WooCommerce turns order tables on in a new shop: turn them on (the command is "cot" before 8.3).
+	wp wc hpos enable >/dev/null 2>&1 || wp wc cot enable >/dev/null
 fi
 wp eval 'echo "WordPress " . get_bloginfo("version") . ", WooCommerce " . WC_VERSION . ", PHP " . PHP_VERSION . ", order tables (HPOS) " . ( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ? "on" : "off" ) . "\n";'
 

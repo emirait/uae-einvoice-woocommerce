@@ -3,7 +3,7 @@
  * Plugin Name:          EmiraIT UAE eInvoice
  * Plugin URI:           https://www.emirait.com/e-invoicing/erp/woocommerce
  * Description:          Sends orders and refunds of business customers as UAE e-invoices and credit notes (Peppol PINT AE) through the EmiraIT e-invoicing API, and shows their status and PDF on the order.
- * Version:              1.0.2
+ * Version:              1.0.3
  * Requires at least:    6.4
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -13,14 +13,14 @@
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          emirait-uae-einvoice
  * WC requires at least: 8.2
- * WC tested up to:      11.3
+ * WC tested up to:      11.4
  *
  * @package EmiraIT_UAE_Einvoice
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMIRAIT_EINVOICE_VERSION', '1.0.2' );
+define( 'EMIRAIT_EINVOICE_VERSION', '1.0.3' );
 define( 'EMIRAIT_EINVOICE_FILE', __FILE__ );
 define( 'EMIRAIT_EINVOICE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMIRAIT_EINVOICE_URL', plugin_dir_url( __FILE__ ) );
@@ -46,7 +46,12 @@ add_action(
 			add_action(
 				'admin_notices',
 				static function () {
-					echo '<div class="notice notice-error"><p>' . esc_html__( 'UAE E-Invoicing by EmiraIT needs WooCommerce. Install and activate WooCommerce first.', 'emirait-uae-einvoice' ) . '</p></div>';
+					// Only to those who can act on it, and only on the Plugins screen.
+					$screen = get_current_screen();
+					if ( ! current_user_can( 'activate_plugins' ) || ! $screen || 'plugins' !== $screen->id ) {
+						return;
+					}
+					echo '<div class="notice notice-error"><p>' . esc_html__( 'EmiraIT UAE eInvoice needs WooCommerce. Install and activate WooCommerce first.', 'emirait-uae-einvoice' ) . '</p></div>';
 				}
 			);
 			return;
@@ -65,6 +70,18 @@ add_action(
 		EmiraIT_Einvoice_Product::init();
 		EmiraIT_Einvoice_Admin::init();
 		EmiraIT_Einvoice_Received::init();
+	}
+);
+
+// Deactivated: the plugin's background jobs stop. The settings and the e-invoice state on orders are kept.
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			foreach ( array( 'emirait_einvoice_process', 'emirait_einvoice_send', 'emirait_einvoice_poll' ) as $hook ) {
+				as_unschedule_all_actions( $hook );
+			}
+		}
 	}
 );
 

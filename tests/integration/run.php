@@ -307,6 +307,17 @@ update_option( 'emirait_einvoice_class_zero-rate', 'E:DL8.46.1' );
 $lines = eim_lines_by_name( EmiraIT_Einvoice_Payload::build( $order ) );
 EIM_Test::same( 'DL8.46.1', isset( $lines['Printed book']['exemption_reason_code'] ) ? $lines['Printed book']['exemption_reason_code'] : null, 'the tax class mapping applies when the product has none' );
 EIM_Test::same( 'DL8.46.2', $lines['Flat rent']['exemption_reason_code'], 'the product wins over its class' );
+
+// Shipping without VAT: its category comes from the shipping tax class, or from the goods when it is "based on cart items".
+$zero  = eim_order( array( array( $book, 1 ) ), array( 'shipping' => 15 ) );
+$lines = eim_lines_by_name( EmiraIT_Einvoice_Payload::build( $zero ) );
+EIM_Test::same( 0.0, $lines['Flat rate']['tax_percent'], 'shipping of zero-rate goods has no VAT' );
+EIM_Test::same( 'E', $lines['Flat rate']['tax_category'], 'shipping "based on cart items" takes the category of the goods\' class' );
+update_option( 'woocommerce_shipping_tax_class', 'zero-rate' );
+$zero  = eim_order( array( array( $book, 1 ) ), array( 'shipping' => 15 ) );
+$lines = eim_lines_by_name( EmiraIT_Einvoice_Payload::build( $zero ) );
+EIM_Test::same( 'DL8.46.1', isset( $lines['Flat rate']['exemption_reason_code'] ) ? $lines['Flat rate']['exemption_reason_code'] : null, 'shipping with its own tax class takes that class\'s category' );
+update_option( 'woocommerce_shipping_tax_class', 'inherit' );
 delete_option( 'emirait_einvoice_class_zero-rate' );
 
 $usd     = eim_order( array( array( $chair, 1 ) ), array( 'currency' => 'USD', 'payment' => 'stripe' ) );

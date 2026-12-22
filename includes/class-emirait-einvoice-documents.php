@@ -57,9 +57,9 @@ class EmiraIT_Einvoice_Documents {
 		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'on_refunded' ), 20, 2 );
 	}
 
-	/** The recurring job: every 15 minutes, it queues what is to send and asks for the status of the rest. */
+	/** The recurring job, once an API key is set: every 15 minutes, it queues what is to send and asks for the status of the rest. */
 	public static function schedule() {
-		if ( ! function_exists( 'as_has_scheduled_action' ) || as_has_scheduled_action( 'emirait_einvoice_process', null, self::GROUP ) ) {
+		if ( ! EmiraIT_Einvoice_Settings::is_ready() || ! function_exists( 'as_has_scheduled_action' ) || as_has_scheduled_action( 'emirait_einvoice_process', null, self::GROUP ) ) {
 			return;
 		}
 		as_schedule_recurring_action( time() + 60, 15 * MINUTE_IN_SECONDS, 'emirait_einvoice_process', array(), self::GROUP );

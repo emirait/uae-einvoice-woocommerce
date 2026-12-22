@@ -355,7 +355,7 @@ class EmiraIT_Einvoice_Payload {
 			}
 		}
 		if ( '' === $value ) {
-			$value = EmiraIT_Einvoice_Settings::class_category( $item->get_tax_class() );
+			$value = EmiraIT_Einvoice_Settings::class_category( self::tax_class( $item ) );
 		}
 		if ( 0 === strpos( $value, 'E:' ) ) {
 			return array(
@@ -371,6 +371,33 @@ class EmiraIT_Einvoice_Payload {
 			);
 		}
 		return array( 'category' => 'Z' );
+	}
+
+	/**
+	 * The tax class of a line, '' for the standard class. Shipping takes the shop's shipping tax class; when that is
+	 * "based on cart items", it takes the class of the order's products, as WooCommerce does: standard when any
+	 * product is standard, else the first product's class.
+	 *
+	 * @param WC_Order_Item $item The line.
+	 * @return string
+	 */
+	private static function tax_class( $item ) {
+		if ( ! $item instanceof WC_Order_Item_Shipping ) {
+			return is_callable( array( $item, 'get_tax_class' ) ) ? (string) $item->get_tax_class() : '';
+		}
+		$class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+		if ( 'inherit' !== $class ) {
+			return $class;
+		}
+		$order = self::order_of( $item->get_order() );
+		if ( ! $order ) {
+			return '';
+		}
+		$classes = array();
+		foreach ( $order->get_items( 'line_item' ) as $line ) {
+			$classes[] = (string) $line->get_tax_class();
+		}
+		return ! $classes || in_array( '', $classes, true ) ? '' : $classes[0];
 	}
 
 	/**

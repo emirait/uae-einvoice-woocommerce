@@ -1,4 +1,4 @@
-/* UAE E-Invoicing by EmiraIT: the buttons on the settings page and on the order screen. No dependencies. */
+/* EmiraIT UAE eInvoice: the buttons on the settings page and on the order screen. No dependencies. */
 ( function () {
 	'use strict';
 	var cfg = window.emiraitEinvoice || {};

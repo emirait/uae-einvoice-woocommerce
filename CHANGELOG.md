@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Shipping without VAT takes the VAT category of the shipping tax class; when that is "based on cart items", the
+  category of the goods' tax class (it was always zero rated).
+- The 15-minute job is scheduled once an API key is set, and removed when the plugin is deactivated.
+- The "needs WooCommerce" notice shows on the Plugins screen only, to those who can activate plugins.
+
 ## 1.0.2
 
 - The plugin is now called EmiraIT UAE eInvoice (WordPress.org does not allow "WooCommerce" in a plugin's name). The Plugins screen links to the installation guide and to support.
